@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batalha Naval</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=Big+Shoulders+Display:wght@700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: cabeçalho, barra de controle, dois tabuleiros grandes lado a lado (empilham no celular), linha de status. */
+  --ink:#0A1B2E; --panel:#10293F; --line:#27506F; --paper:#D6E8F2; --paper-line:#93B5C9;
+  --hull:#17364F; --hull2:#0E2438; --flag:#FF5A36; --signal:#FFC83D; --text:#EAF3F8; --muted:#9DB8C9;
+  --display:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;
+  --body:'Barlow',system-ui,sans-serif;
+  --cell:44px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.app{min-height:100%;max-width:1280px;margin:0 auto;padding:16px 24px 40px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+.brand{margin:0;font-family:var(--display);font-weight:900;font-size:46px;line-height:1;letter-spacing:.05em}
+.brand span{color:var(--signal);margin-left:.3em}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+.btn{height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:600;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--muted)}
+.btn.primary{background:var(--signal);border-color:var(--signal);color:#1A1400}
+.btn.primary:hover:not(:disabled){filter:brightness(1.08)}
+.btn.big{height:52px;padding:0 28px;font-size:18px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.warn{border-color:var(--flag);color:#FFB4A3}
+
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;min-height:78px}
+.seg{display:flex;align-items:center;gap:10px}
+.lbl{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.pills{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pills button{height:42px;padding:0 16px;border:0;background:transparent;font-weight:600}
+.pills button+button{border-left:1px solid var(--line)}
+.pills button[aria-pressed=true]{background:var(--signal);color:#1A1400}
+.hint{color:var(--muted);font-size:15px;flex:1 1 220px}
+.grow{flex:1 1 0}
+.turn{font-family:var(--display);font-weight:800;font-size:32px;letter-spacing:.05em;text-transform:uppercase;line-height:1}
+.turn.enemy{color:var(--muted)}
+.chipx{padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:15px;color:var(--muted)}
+.chipx b{color:var(--text);font-size:18px}
+.timer{display:flex;align-items:center;gap:10px}
+.timerbar{width:150px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.timerbar i{display:block;height:100%;width:100%;background:var(--signal)}
+
+.arena{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+@media (max-width:879px){.arena{grid-template-columns:minmax(0,1fr)}.brand{font-size:38px}.app{padding:12px 16px 32px}}
+.side{display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;transition:border-color .2s}
+.side.active{border-color:var(--signal)}
+.side h2{align-self:flex-start;margin:0;font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:.05em;text-transform:uppercase;line-height:1}
+
+.bd{display:grid;grid-template-columns:calc(var(--cell)*.55) calc(var(--cell)*10);grid-template-rows:22px calc(var(--cell)*10);gap:4px;user-select:none;-webkit-user-select:none}
+.cols{grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(10,var(--cell));align-items:center;text-align:center;font-size:14px;font-weight:600;color:var(--muted)}
+.rows{grid-column:1;grid-row:2;display:grid;grid-template-rows:repeat(10,var(--cell));align-items:center;justify-items:end;padding-right:4px;font-size:14px;font-weight:600;color:var(--muted)}
+.grid{grid-column:2;grid-row:2;position:relative;width:calc(var(--cell)*10);height:calc(var(--cell)*10);border-radius:4px;background-color:var(--paper);background-image:linear-gradient(var(--paper-line) 1px,transparent 1px),linear-gradient(90deg,var(--paper-line) 1px,transparent 1px);background-size:var(--cell) var(--cell);border-right:1px solid var(--paper-line);border-bottom:1px solid var(--paper-line)}
+.layer{position:absolute;inset:0;pointer-events:none}
+.cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,var(--cell));grid-template-rows:repeat(10,var(--cell))}
+.cells button{border:0;padding:0;background:transparent;border-radius:0}
+.cells button:disabled{cursor:default}
+.cells button:not(:disabled){cursor:crosshair}
+.cells button:not(:disabled):hover{background:rgba(255,90,54,.26)}
+.aim .cells button:not(:disabled):hover{background:rgba(255,200,61,.4)}
+
+.ship{position:absolute;border-radius:calc(var(--cell)*.42);border:2px solid #07131F;background:linear-gradient(180deg,#2D5A7D 0%,var(--hull) 50%,var(--hull2) 100%);pointer-events:none;transition:left .12s,top .12s,width .12s,height .12s}
+.ship.v{background:linear-gradient(90deg,#2D5A7D 0%,var(--hull) 50%,var(--hull2) 100%)}
+.ship::after{content:"";position:absolute;inset:32% 14%;border-radius:999px;background:rgba(214,232,242,.2)}
+.ship.v::after{inset:14% 32%}
+.ship.mine{pointer-events:auto;cursor:grab;touch-action:none}
+.ship.drag{cursor:grabbing;transition:none;z-index:6;box-shadow:0 10px 20px rgba(0,0,0,.4)}
+.ship.bad{background:#8A2F20;border-color:var(--flag)}
+.ship.sunk{background:rgba(255,90,54,.2);border:2px solid var(--flag)}
+.ship.sunk::after{background:rgba(255,90,54,.45)}
+.ship.reveal{background:transparent;border:2px dashed var(--hull)}
+.ship.reveal::after{background:rgba(23,54,79,.25)}
+.ship.shake{animation:shake .3s}
+@keyframes shake{20%{transform:translateX(-4px)}60%{transform:translateX(4px)}100%{transform:none}}
+
+.mark{position:absolute;width:var(--cell);height:var(--cell);display:flex;align-items:center;justify-content:center}
+.mark svg{width:74%;height:74%}
+.mark.miss::before,.mark.auto::before{content:"";width:26%;height:26%;border-radius:50%;background:#4F7B96}
+.mark.auto::before{width:16%;height:16%;opacity:.55}
+.mark.new svg{animation:pop .45s ease-out}
+.mark.new.miss::before{animation:ripple .55s ease-out}
+@keyframes pop{0%{transform:scale(.2)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes ripple{0%{transform:scale(3.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.radar{position:absolute;border:2px dashed #1A1400;background:rgba(255,200,61,.28);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.radar b{font-family:var(--display);font-size:calc(var(--cell)*.7);font-weight:900;color:#1A1400;line-height:1}
+.fog{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;background:rgba(10,27,46,.78);border-radius:4px;font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:.05em;text-transform:uppercase;line-height:1.1}
+
+.fleet{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 20px}
+.fleet li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
+.fleet li.dead .nm{text-decoration:line-through;color:var(--muted)}
+.pips{display:inline-flex;gap:3px}
+.pip{width:15px;height:10px;border-radius:3px;background:#6E93AB}
+.pip.h{background:var(--flag)}
+
+.status{margin:0;min-height:30px;text-align:center;font-size:19px;font-weight:500}
+
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,12,20,.72)}
+.modal[hidden]{display:none}
+.sheet{width:100%;max-width:540px;max-height:92%;overflow:auto;padding:26px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.sheet h3{margin:0 0 12px;font-family:var(--display);font-weight:800;font-size:38px;letter-spacing:.04em;text-transform:uppercase;line-height:1}
+.sheet p,.sheet li{color:#CFE0EA}
+.sheet ul{padding-left:20px;margin:8px 0}
+.sheet .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row input{width:22px;height:22px;accent-color:var(--signal)}
+.stat{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:8px 0}
+.stat div{padding:12px;border:1px solid var(--line);border-radius:10px}
+.stat b{display:block;font-family:var(--display);font-size:34px;font-weight:800;line-height:1.1}
+/* ---------- animação e interação ---------- */
+.grid::before{content:"";position:absolute;inset:0;border-radius:4px;pointer-events:none;background:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 22px,rgba(255,255,255,.28) 22px 30px);background-size:200% 100%;animation:waves 9s linear infinite;opacity:.55}
+@keyframes waves{from{background-position:0 0}to{background-position:-200% 0}}
+.ship:not(.drag):not(.reveal):not(.shake):not(.sunk){animation:bob 3.6s ease-in-out infinite}
+.ship.v:not(.drag):not(.reveal):not(.shake):not(.sunk){animation-name:bobv}
+@keyframes bob{50%{transform:translateY(-2px)}}
+@keyframes bobv{50%{transform:translateX(2px)}}
+.fx{z-index:7}
+.part{position:absolute;width:calc(var(--cell)*.14);height:calc(var(--cell)*.14);margin:calc(var(--cell)*-.07) 0 0 calc(var(--cell)*-.07);border-radius:50%;background:var(--flag);animation:fly .75s ease-out forwards}
+.part.y{background:var(--signal)}
+.part.k{background:#2A2A2A}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.ring{position:absolute;width:var(--cell);height:var(--cell);margin:calc(var(--cell)*-.5) 0 0 calc(var(--cell)*-.5);border-radius:50%;border:3px solid #4F7B96;animation:splash .8s ease-out forwards}
+.ring.big{border-color:var(--flag);animation-duration:.9s}
+@keyframes splash{from{transform:scale(.2);opacity:1}to{transform:scale(2.4);opacity:0}}
+.flash{position:absolute;margin:calc(var(--cell)*-.5) 0 0 calc(var(--cell)*-.5);width:var(--cell);height:var(--cell);border-radius:50%;background:radial-gradient(circle,#FFF3C4 0%,rgba(255,200,61,.8) 35%,rgba(255,90,54,0) 70%);animation:boom .5s ease-out forwards}
+@keyframes boom{from{transform:scale(.3);opacity:1}to{transform:scale(2.8);opacity:0}}
+.grid.hitshake{animation:gshake .35s}
+@keyframes gshake{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(2px,1px)}100%{transform:none}}
+.ship.sunk{animation:sinkflash .9s ease-out}
+@keyframes sinkflash{0%{box-shadow:0 0 0 0 rgba(255,90,54,.9)}100%{box-shadow:0 0 0 22px rgba(255,90,54,0)}}
+.cells button:not(:disabled):hover::after{content:"";display:block;margin:auto;width:70%;height:70%;border-radius:50%;border:2px solid var(--flag);animation:lock .35s ease-out}
+.aim .cells button:not(:disabled):hover::after{border-color:#1A1400;border-style:dashed}
+@keyframes lock{from{transform:scale(1.8);opacity:0}to{transform:scale(1);opacity:1}}
+.fog::after{content:"";position:absolute;left:50%;top:50%;width:140%;aspect-ratio:1;margin:-70% 0 0 -70%;border-radius:50%;background:conic-gradient(from 0deg,rgba(53,224,200,0) 0deg,rgba(53,224,200,0) 300deg,rgba(53,224,200,.22) 360deg);animation:spin 5s linear infinite;pointer-events:none}
+.fog{overflow:hidden}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn.primary.big{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,200,61,.22)}}
+
+/* tutorial */
+.steps{display:flex;gap:6px;justify-content:center;margin:0 0 14px}
+.steps i{width:28px;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--signal)}
+.demo{position:relative;width:180px;height:180px;margin:0 auto 18px;border-radius:4px;overflow:hidden;background-color:var(--paper);background-image:linear-gradient(var(--paper-line) 1px,transparent 1px),linear-gradient(90deg,var(--paper-line) 1px,transparent 1px);background-size:36px 36px}
+.d{position:absolute;border-radius:16px;border:2px solid #07131F;background:linear-gradient(180deg,#2D5A7D,var(--hull) 50%,var(--hull2))}
+.dhit{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--flag)}
+.dmiss{position:absolute;width:10px;height:10px;border-radius:50%;background:#4F7B96}
+.dcross{position:absolute;width:30px;height:30px;border:3px solid var(--flag);border-radius:50%}
+.a-drag{left:39px;top:39px;width:102px;height:30px;animation:ddrag 3.6s ease-in-out infinite}
+@keyframes ddrag{0%,10%{transform:translate(0,0)}35%,45%{transform:translate(0,72px)}65%,75%{transform:translate(0,72px) rotate(90deg) translate(0,0)}100%{transform:translate(0,0)}}
+.a-cross{left:39px;top:39px;animation:dcross 3s ease-in-out infinite}
+@keyframes dcross{0%{transform:translate(72px,72px)}40%,100%{transform:translate(0,0)}}
+.a-hit{left:39px;top:39px;animation:dpop 3s ease-out infinite}
+@keyframes dpop{0%,38%{transform:scale(0)}50%{transform:scale(1.3)}60%,100%{transform:scale(1)}}
+.a-blink{animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.big-t{font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:.04em;text-transform:uppercase;line-height:1;margin:0 0 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chips span{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1 class="brand">BATALHA<span>NAVAL</span></h1>
+    <nav aria-label="Menu">
+      <button class="btn" id="bNew" type="button">Novo jogo</button>
+      <button class="btn" id="bRules" type="button">Regras</button>
+      <button class="btn" id="bStats" type="button">Estatísticas</button>
+      <button class="btn" id="bOpts" type="button">Opções</button>
+    </nav>
+  </header>
+
+  <section class="toolbar" id="toolbar" aria-label="Controles"></section>
+
+  <main class="arena">
+    <section class="side" id="meSide">
+      <h2>Seus navios</h2>
+      <div class="bd" id="meBd">
+        <div class="cols" aria-hidden="true"></div>
+        <div class="rows" aria-hidden="true"></div>
+        <div class="grid" id="meGrid"><div class="layer" id="meShips" style="pointer-events:none"></div><div class="layer" id="meMarks"></div><div class="layer fx" id="meFx"></div></div>
+      </div>
+      <ul class="fleet" id="meFleet" aria-label="Sua frota"></ul>
+    </section>
+    <section class="side" id="enSide">
+      <h2>Navios do inimigo</h2>
+      <div class="bd" id="enBd">
+        <div class="cols" aria-hidden="true"></div>
+        <div class="rows" aria-hidden="true"></div>
+        <div class="grid" id="enGrid"><div class="layer" id="enShips"></div><div class="layer" id="enMarks"></div><div class="cells" id="enCells"></div><div class="layer fx" id="enFx"></div><div class="layer" id="enRadar"></div><div class="fog" id="enFog">Frota inimiga posicionada em segredo</div></div>
+      </div>
+      <ul class="fleet" id="enFleet" aria-label="Frota inimiga"></ul>
+    </section>
+  </main>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+</div>
+
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+(function(){
+'use strict';
+var N=10, LET='ABCDEFGHIJ';
+var FLEET=[{id:'pa',name:'Porta-aviões',len:5},{id:'en',name:'Encouraçado',len:4},{id:'cr',name:'Cruzador',len:3},{id:'sb',name:'Submarino',len:3},{id:'pt',name:'Patrulha',len:2}];
+var MODES={classico:'Clássico',salvas:'Salvas',relampago:'Relâmpago'};
+var HINTS={classico:'Um disparo por turno.',salvas:'Um disparo por navio vivo, a cada turno. Perder navios reduz seu poder de fogo.',relampago:'10 segundos por disparo. Passou do tempo, perde a vez.'};
+var DIFFS={facil:'Fácil',medio:'Médio',dificil:'Difícil'};
+var $=function(id){return document.getElementById(id)};
+var S=null, cell=44, lastAnimated=null, timers={ai:null,tick:null,next:null};
+var opts={sound:true,extra:false};
+var stats={games:0,wins:0,shots:0,hits:0};
+try{var o=JSON.parse(localStorage.getItem('bn-opts')||'null'); if(o){opts.sound=o.sound!==false;opts.extra=!!o.extra;}}catch(e){}
+try{var st=JSON.parse(localStorage.getItem('bn-stats')||'null'); if(st){stats=Object.assign(stats,st);}}catch(e){}
+function saveOpts(){try{localStorage.setItem('bn-opts',JSON.stringify(opts))}catch(e){}}
+function saveStats(){try{localStorage.setItem('bn-stats',JSON.stringify(stats))}catch(e){}}
+
+/* ---------- som ---------- */
+var ac=null;
+function tone(f,d,type,v,delay,slide){
+  if(!opts.sound) return;
+  try{
+    if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended') ac.resume();
+    var o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+(delay||0);
+    o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+    if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
+    g.gain.setValueAtTime(v||.07,t); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d+.03);
+  }catch(e){}
+}
+var sfx={
+  hit:function(){tone(240,.32,'sawtooth',.09,0,-170);tone(90,.35,'square',.05,0,-40)},
+  miss:function(){tone(560,.2,'sine',.06,0,-320)},
+  sunk:function(){tone(170,.55,'sawtooth',.1,0,-110);tone(120,.6,'square',.06,.18,-60)},
+  win:function(){[523,659,784,1046].forEach(function(f,i){tone(f,.28,'triangle',.08,i*.14)})},
+  lose:function(){[330,262,196].forEach(function(f,i){tone(f,.4,'triangle',.08,i*.22)})},
+  radar:function(){tone(900,.25,'sine',.05,0,-500);tone(900,.25,'sine',.04,.28,-500)}
+};
+
+/* ---------- lógica de frota ---------- */
+function cellsOf(s,r,c,h){
+  if(r===undefined){r=s.r;c=s.c;h=s.h}
+  var a=[]; for(var i=0;i<s.len;i++) a.push(h?[r,c+i]:[r+i,c]); return a;
+}
+function canPlace(ships,s,r,c,h){
+  var mine=cellsOf(s,r,c,h), i, j, k;
+  for(i=0;i<mine.length;i++){ if(mine[i][0]<0||mine[i][1]<0||mine[i][0]>=N||mine[i][1]>=N) return false; }
+  for(i=0;i<ships.length;i++){
+    if(ships[i]===s) continue;
+    var oc=cellsOf(ships[i]);
+    for(j=0;j<oc.length;j++) for(k=0;k<mine.length;k++){
+      if(Math.abs(oc[j][0]-mine[k][0])<=1 && Math.abs(oc[j][1]-mine[k][1])<=1) return false;
+    }
+  }
+  return true;
+}
+function randomFleet(){
+  for(;;){
+    var ships=[], ok=true;
+    for(var f=0;f<FLEET.length;f++){
+      var s={id:FLEET[f].id,name:FLEET[f].name,len:FLEET[f].len,r:0,c:0,h:true}, placed=false;
+      for(var t=0;t<300&&!placed;t++){
+        var h=Math.random()<.5, r=Math.floor(Math.random()*N), c=Math.floor(Math.random()*N);
+        if(canPlace(ships,s,r,c,h)){s.r=r;s.c=c;s.h=h;placed=true}
+      }
+      if(!placed){ok=false;break}
+      ships.push(s);
+    }
+    if(ok) return ships;
+  }
+}
+function emptyShots(){var a=[];for(var i=0;i<N;i++)a.push(new Array(N).fill(''));return a}
+function newState(prev){
+  return {phase:'setup',mode:prev?prev.mode:'classico',diff:prev?prev.diff:'medio',
+    me:{ships:randomFleet(),shots:emptyShots()},en:{ships:randomFleet(),shots:emptyShots()},
+    turn:'me',left:1,radarUsed:false,radarAim:false,radar:[],deadline:0,last:null,result:null,note:'',myShots:0,myHits:0};
+}
+function isSunk(b,s){return cellsOf(s).every(function(p){return b.shots[p[0]][p[1]]==='h'})}
+function aliveCount(side){return S[side].ships.filter(function(s){return !isSunk(S[side],s)}).length}
+function allSunk(side){return aliveCount(side)===0}
+function shipAt(b,r,c){
+  for(var i=0;i<b.ships.length;i++){var cs=cellsOf(b.ships[i]);for(var j=0;j<cs.length;j++) if(cs[j][0]===r&&cs[j][1]===c) return b.ships[i];}
+  return null;
+}
+function fire(side,r,c){
+  var b=S[side]; if(b.shots[r][c]) return null;
+  var ship=shipAt(b,r,c);
+  b.shots[r][c]=ship?'h':'m';
+  var sunk=false;
+  if(ship && isSunk(b,ship)){
+    sunk=true;
+    cellsOf(ship).forEach(function(p){
+      for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){
+        var a=p[0]+dy,k=p[1]+dx;
+        if(a>=0&&k>=0&&a<N&&k<N&&!b.shots[a][k]) b.shots[a][k]='a';
+      }
+    });
+  }
+  S.last=side+':'+r+':'+c;
+  return {hit:!!ship,ship:ship,sunk:sunk};
+}
+
+/* ---------- IA ---------- */
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function aiPick(){
+  var b=S.me, free=[], hits=[], sunkSet={}, r, c;
+  b.ships.forEach(function(s){ if(isSunk(b,s)) cellsOf(s).forEach(function(p){sunkSet[p[0]+','+p[1]]=1}); });
+  for(r=0;r<N;r++)for(c=0;c<N;c++){
+    var v=b.shots[r][c];
+    if(!v) free.push([r,c]); else if(v==='h'&&!sunkSet[r+','+c]) hits.push([r,c]);
+  }
+  if(S.diff==='facil') return pick(free);
+  if(S.diff==='medio'){
+    if(hits.length){
+      var cand=[];
+      hits.forEach(function(h){[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+        var y=h[0]+d[0],x=h[1]+d[1];
+        if(y>=0&&x>=0&&y<N&&x<N&&!b.shots[y][x]) cand.push([y,x]);
+      })});
+      if(cand.length) return pick(cand);
+    }
+    return pick(free);
+  }
+  var alive=b.ships.filter(function(s){return !isSunk(b,s)}).map(function(s){return s.len});
+  var hitSet={}; hits.forEach(function(h){hitSet[h[0]+','+h[1]]=1});
+  var w=[]; for(r=0;r<N;r++) w.push(new Array(N).fill(0));
+  alive.forEach(function(len){
+    for(r=0;r<N;r++)for(c=0;c<N;c++)[true,false].forEach(function(h){
+      var cs=[],i,bad=false,cover=0;
+      for(i=0;i<len;i++) cs.push(h?[r,c+i]:[r+i,c]);
+      for(i=0;i<cs.length;i++){
+        var y=cs[i][0],x=cs[i][1];
+        if(y>=N||x>=N){bad=true;break}
+        var v=b.shots[y][x];
+        if(v==='m'||v==='a'||(v==='h'&&sunkSet[y+','+x])){bad=true;break}
+        if(hitSet[y+','+x]) cover++;
+      }
+      if(bad) return;
+      var wt=1+cover*30;
+      cs.forEach(function(p){ if(!b.shots[p[0]][p[1]]) w[p[0]][p[1]]+=wt; });
+    });
+  });
+  var best=-1, bestCells=[];
+  free.forEach(function(p){
+    var v=w[p[0]][p[1]];
+    if(v>best){best=v;bestCells=[p]} else if(v===best) bestCells.push(p);
+  });
+  return pick(bestCells);
+}
+
+/* ---------- turnos ---------- */
+function clearTimers(){clearTimeout(timers.ai);clearTimeout(timers.next);clearInterval(timers.tick);timers.tick=null}
+function startTimer(){
+  clearInterval(timers.tick);
+  if(S.mode!=='relampago'){return}
+  S.deadline=Date.now()+10000;
+  timers.tick=setInterval(function(){
+    if(!S||S.phase!=='battle'||S.turn!=='me'){clearInterval(timers.tick);return}
+    var left=S.deadline-Date.now(), bar=$('tbar'), sec=$('tsec');
+    if(bar) bar.style.width=Math.max(0,left/100)+'%';
+    if(sec) sec.textContent=Math.max(0,Math.ceil(left/1000));
+    if(left<=0){
+      clearInterval(timers.tick);
+      S.note='Tempo esgotado. Você perdeu a vez.'; S.radarAim=false; S.left=0;
+      endMyTurn();
+    }
+  },100);
+}
+function beginTurn(who){
+  S.turn=who;
+  S.left=S.mode==='salvas'?aliveCount(who):1;
+  if(who==='me'){startTimer()} else {clearInterval(timers.tick);scheduleAI()}
+  render();
+}
+function endMyTurn(){
+  clearInterval(timers.tick);
+  render();
+  timers.next=setTimeout(function(){ if(S.phase==='battle') beginTurn('en') },650);
+}
+function scheduleAI(){timers.ai=setTimeout(aiShot,S.mode==='salvas'?650:950)}
+function aiShot(){
+  if(!S||S.phase!=='battle') return;
+  var p=aiPick(), res=fire('me',p[0],p[1]), nm=LET[p[1]]+(p[0]+1);
+  S.left--;
+  S.note='Inimigo atirou em '+nm+': '+(res.sunk?'afundou seu '+res.ship.name.toLowerCase()+'!':res.hit?'acertou!':'água.');
+  res.sunk?sfx.sunk():res.hit?sfx.hit():sfx.miss();
+  if(allSunk('me')){render();fx('me',p[0],p[1],res);finish('en');return}
+  if(res.hit&&opts.extra&&S.mode!=='salvas') S.left=1;
+  render();
+  fx('me',p[0],p[1],res);
+  if(S.left>0) scheduleAI(); else timers.next=setTimeout(function(){ if(S.phase==='battle') beginTurn('me') },750);
+}
+function playerFire(r,c){
+  if(!S||S.phase!=='battle'||S.turn!=='me'||S.left<=0) return;
+  if(S.radarAim){doRadar(r,c);return}
+  var res=fire('en',r,c); if(!res) return;
+  S.myShots++; if(res.hit) S.myHits++;
+  var nm=LET[c]+(r+1);
+  S.note='Você atirou em '+nm+': '+(res.sunk?'afundou o '+res.ship.name.toLowerCase()+' inimigo!':res.hit?'acertou!':'água.');
+  res.sunk?sfx.sunk():res.hit?sfx.hit():sfx.miss();
+  S.left--;
+  if(allSunk('en')){render();fx('en',r,c,res);finish('me');return}
+  if(res.hit&&opts.extra&&S.mode!=='salvas') S.left=1;
+  if(S.mode==='relampago'&&S.left>0) startTimer();
+  if(S.left<=0) endMyTurn(); else render();
+  fx('en',r,c,res);
+}
+function doRadar(r,c){
+  var n=0;
+  for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){
+    var y=r+dy,x=c+dx;
+    if(y<0||x<0||y>=N||x>=N) continue;
+    if(shipAt(S.en,y,x)&&S.en.shots[y][x]!=='h') n++;
+  }
+  S.radar.push({r:r,c:c,n:n}); S.radarUsed=true; S.radarAim=false; S.left--;
+  S.note='Radar em '+LET[c]+(r+1)+': '+n+(n===1?' casa de navio intacta':' casas de navio intactas')+' na área 3×3.';
+  sfx.radar();
+  if(S.left<=0) endMyTurn(); else render();
+}
+function startBattle(){
+  clearTimers(); S.phase='battle'; S.note=''; S.myShots=0; S.myHits=0;
+  beginTurn('me');
+}
+function finish(winner){
+  clearTimers(); S.phase='over'; S.result=winner; S.radarAim=false;
+  stats.games++; if(winner==='me') stats.wins++; stats.shots+=S.myShots; stats.hits+=S.myHits; saveStats();
+  winner==='me'?sfx.win():sfx.lose();
+  render(); showEnd();
+}
+
+/* ---------- renderização ---------- */
+var XSVG='<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="#FF5A36"/><path d="M2.9 2.9l4.2 4.2M7.1 2.9l-4.2 4.2" stroke="#0A1B2E" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>';
+function buildAxes(){
+  document.querySelectorAll('.cols').forEach(function(el){el.innerHTML=LET.split('').map(function(l){return '<span>'+l+'</span>'}).join('')});
+  document.querySelectorAll('.rows').forEach(function(el){var h='';for(var i=1;i<=N;i++)h+='<span>'+i+'</span>';el.innerHTML=h});
+}
+function fit(){
+  var w=Math.min(window.innerWidth,1280)-(window.innerWidth<880?32:48), sideW, c;
+  if(window.innerWidth>=880) sideW=(w-24)/2-34; else sideW=w-34;
+  c=Math.floor((sideW-4)/10.55);
+  cell=Math.max(24,Math.min(52,c));
+  document.documentElement.style.setProperty('--cell',cell+'px');
+}
+function pos(r,c){return 'left:calc(var(--cell)*'+c+');top:calc(var(--cell)*'+r+')'}
+function shipStyle(s){
+  var w=s.h?s.len:1, h=s.h?1:s.len;
+  return 'left:calc(var(--cell)*'+s.c+' + 3px);top:calc(var(--cell)*'+s.r+' + 3px);width:calc(var(--cell)*'+w+' - 6px);height:calc(var(--cell)*'+h+' - 6px)';
+}
+function marksHTML(side){
+  var b=S[side], h='';
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var v=b.shots[r][c]; if(!v) continue;
+    var cls=v==='h'?'hit':v==='m'?'miss':'auto';
+    var fresh=S.last===side+':'+r+':'+c&&S.last!==lastAnimated;
+    h+='<div class="mark '+cls+(fresh?' new':'')+'" style="'+pos(r,c)+'">'+(v==='h'?XSVG:'')+'</div>';
+  }
+  return h;
+}
+function renderMyShips(){
+  var el=$('meShips'), h='';
+  S.me.ships.forEach(function(s,i){
+    var cls='ship'+(s.h?'':' v')+(S.phase==='setup'?' mine':'')+(S.phase!=='setup'&&isSunk(S.me,s)?' sunk':'');
+    h+='<div class="'+cls+'" data-i="'+i+'" style="'+shipStyle(s)+'"'+(S.phase==='setup'?' tabindex="0" role="button" aria-label="'+s.name+', '+s.len+' casas. Enter gira, setas movem."':'')+'></div>';
+  });
+  el.innerHTML=h;
+  if(S.phase==='setup'){
+    el.style.pointerEvents='auto';
+    Array.prototype.forEach.call(el.children,function(n){
+      var s=S.me.ships[+n.dataset.i];
+      n.addEventListener('pointerdown',function(e){startDrag(e,s,n)});
+      n.addEventListener('keydown',function(e){shipKey(e,s)});
+    });
+  } else el.style.pointerEvents='none';
+}
+function renderEnemyShips(){
+  var h='';
+  S.en.ships.forEach(function(s){
+    var sunk=isSunk(S.en,s);
+    if(sunk) h+='<div class="ship sunk'+(s.h?'':' v')+'" style="'+shipStyle(s)+'"></div>';
+    else if(S.phase==='over') h+='<div class="ship reveal'+(s.h?'':' v')+'" style="'+shipStyle(s)+'"></div>';
+  });
+  $('enShips').innerHTML=h;
+}
+function renderCells(){
+  var canShoot=S.phase==='battle'&&S.turn==='me'&&S.left>0, h='';
+  for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+    var dis=!canShoot||S.en.shots[r][c];
+    h+='<button type="button" data-r="'+r+'" data-c="'+c+'" aria-label="'+LET[c]+(r+1)+'"'+(dis?' disabled':'')+'></button>';
+  }
+  $('enCells').innerHTML=h;
+  $('enGrid').classList.toggle('aim',!!S.radarAim);
+}
+function renderRadar(){
+  $('enRadar').innerHTML=S.radar.map(function(x){
+    var r0=Math.max(0,x.r-1), c0=Math.max(0,x.c-1), r1=Math.min(N-1,x.r+1), c1=Math.min(N-1,x.c+1);
+    return '<div class="radar" style="left:calc(var(--cell)*'+c0+');top:calc(var(--cell)*'+r0+');width:calc(var(--cell)*'+(c1-c0+1)+');height:calc(var(--cell)*'+(r1-r0+1)+')"><b>'+x.n+'</b></div>';
+  }).join('');
+}
+function fleetHTML(side){
+  var b=S[side];
+  return b.ships.map(function(s){
+    var sunk=isSunk(b,s), p='';
+    cellsOf(s).forEach(function(q){p+='<span class="pip'+(b.shots[q[0]][q[1]]==='h'?' h':'')+'"></span>'});
+    return '<li class="'+(sunk?'dead':'')+'"><span class="nm">'+s.name+'</span><span class="pips">'+p+'</span></li>';
+  }).join('');
+}
+function renderToolbar(){
+  var t=$('toolbar'), h='';
+  if(S.phase==='setup'){
+    h+='<div class="seg"><span class="lbl">Modo</span><div class="pills" role="group" aria-label="Modo de jogo">'+
+      Object.keys(MODES).map(function(k){return '<button type="button" data-mode="'+k+'" aria-pressed="'+(S.mode===k)+'">'+MODES[k]+'</button>'}).join('')+'</div></div>';
+    h+='<div class="seg"><span class="lbl">Oponente</span><div class="pills" role="group" aria-label="Dificuldade">'+
+      Object.keys(DIFFS).map(function(k){return '<button type="button" data-diff="'+k+'" aria-pressed="'+(S.diff===k)+'">'+DIFFS[k]+'</button>'}).join('')+'</div></div>';
+    h+='<div class="hint">'+HINTS[S.mode]+'</div>';
+    h+='<button class="btn" type="button" data-act="random">Aleatorizar</button>';
+    h+='<button class="btn primary big" type="button" data-act="start">Iniciar batalha</button>';
+  } else if(S.phase==='battle'){
+    var mine=S.turn==='me';
+    h+='<div class="turn'+(mine?'':' enemy')+'">'+(mine?'Sua vez':'Vez do inimigo')+'</div>';
+    h+='<span class="chipx">'+MODES[S.mode]+' · IA '+DIFFS[S.diff].toLowerCase()+'</span>';
+    if(mine&&S.left>0) h+='<span class="chipx">Disparos: <b>'+S.left+'</b></span>';
+    if(mine&&S.mode==='relampago') h+='<span class="timer"><span class="timerbar"><i id="tbar"></i></span><b id="tsec">10</b></span>';
+    h+='<div class="grow"></div>';
+    var rd=(!mine||S.radarUsed||S.left<=0)&&!S.radarAim;
+    h+='<button class="btn" type="button" data-act="radar"'+(rd?' disabled':'')+'>'+(S.radarAim?'Cancelar radar':S.radarUsed?'Radar usado':'Radar (1 uso)')+'</button>';
+    h+='<button class="btn warn" type="button" data-act="giveup">Desistir</button>';
+  } else {
+    h+='<div class="turn">'+(S.result==='me'?'Vitória':'Derrota')+'</div><div class="grow"></div>';
+    h+='<button class="btn" type="button" data-act="new">Novo jogo</button><button class="btn primary big" type="button" data-act="rematch">Revanche</button>';
+  }
+  t.innerHTML=h;
+}
+function defaultStatus(){
+  if(S.phase==='setup') return 'Arraste os navios para posicionar. Clique em um navio para girar. Navios não podem se tocar.';
+  if(S.phase==='over') return S.result==='me'?'Parabéns, você venceu! Frota inimiga afundada.':'O inimigo afundou sua frota. Os navios dele que sobraram aparecem tracejados.';
+  if(S.turn==='me') return S.radarAim?'Radar ativo: clique no centro da área 3×3 que deseja escanear.':(S.mode==='salvas'?'Sua vez: faça '+S.left+(S.left===1?' disparo':' disparos')+' no tabuleiro inimigo.':'Sua vez: clique no tabuleiro inimigo para disparar.');
+  return 'O inimigo está mirando…';
+}
+function render(){
+  if(!S) return;
+  renderToolbar();
+  renderMyShips();
+  renderEnemyShips();
+  $('meMarks').innerHTML=marksHTML('me');
+  $('enMarks').innerHTML=marksHTML('en');
+  lastAnimated=S.last;
+  renderCells(); renderRadar();
+  $('meFleet').innerHTML=fleetHTML('me');
+  $('enFleet').innerHTML=fleetHTML('en');
+  $('enFog').style.display=S.phase==='setup'?'flex':'none';
+  $('meSide').classList.toggle('active',S.phase==='battle'&&S.turn==='en');
+  $('enSide').classList.toggle('active',S.phase==='battle'&&S.turn==='me');
+  var st=defaultStatus();
+  $('status').textContent=(S.phase!=='setup'&&S.note?S.note+' ':'')+st;
+}
+
+/* ---------- posicionamento ---------- */
+function rotateShip(s){
+  var h=!s.h, r=s.r, c=s.c, tries=[[r,c]];
+  if(h&&c+s.len>N) tries.unshift([r,N-s.len]);
+  if(!h&&r+s.len>N) tries.unshift([N-s.len,c]);
+  for(var i=0;i<tries.length;i++){
+    if(canPlace(S.me.ships,s,tries[i][0],tries[i][1],h)){s.h=h;s.r=tries[i][0];s.c=tries[i][1];return true}
+  }
+  return false;
+}
+function shake(s){
+  var i=S.me.ships.indexOf(s), el=$('meShips').children[i];
+  if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+}
+function startDrag(e,s,el){
+  if(S.phase!=='setup') return;
+  e.preventDefault();
+  var rect=$('meGrid').getBoundingClientRect();
+  var sx=e.clientX, sy=e.clientY;
+  var offX=e.clientX-(rect.left+s.c*cell), offY=e.clientY-(rect.top+s.r*cell);
+  var moved=false, tr=s.r, tc=s.c, pid=e.pointerId;
+  try{el.setPointerCapture(pid)}catch(err){}
+  function move(ev){
+    if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<6) return;
+    moved=true; el.classList.add('drag');
+    var px=ev.clientX-rect.left-offX, py=ev.clientY-rect.top-offY;
+    el.style.left=(px+3)+'px'; el.style.top=(py+3)+'px';
+    tc=Math.round(px/cell); tr=Math.round(py/cell);
+    el.classList.toggle('bad',!canPlace(S.me.ships,s,tr,tc,s.h));
+  }
+  function up(){
+    el.removeEventListener('pointermove',move); el.removeEventListener('pointerup',up); el.removeEventListener('pointercancel',up);
+    if(!moved){ if(!rotateShip(s)){render();shake(s);return} }
+    else if(canPlace(S.me.ships,s,tr,tc,s.h)){s.r=tr;s.c=tc}
+    render();
+  }
+  el.addEventListener('pointermove',move); el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
+}
+function shipKey(e,s){
+  var idx=S.me.ships.indexOf(s), moved=false;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault(); if(!rotateShip(s)){shake(s);return} moved=true}
+  var d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+  if(d){e.preventDefault(); if(canPlace(S.me.ships,s,s.r+d[0],s.c+d[1],s.h)){s.r+=d[0];s.c+=d[1];moved=true} else {shake(s);return}}
+  if(moved){render(); var n=$('meShips').children[idx]; if(n) n.focus();}
+}
+
+/* ---------- efeitos ---------- */
+function fx(side,r,c,res){
+  var layer=$(side==='me'?'meFx':'enFx'), grid=$(side==='me'?'meGrid':'enGrid');
+  if(!layer||!res) return;
+  var x='calc(var(--cell)*'+(c+.5)+')', y='calc(var(--cell)*'+(r+.5)+')', h='', i;
+  if(res.hit){
+    h+='<div class="flash" style="left:'+x+';top:'+y+'"></div><div class="ring big" style="left:'+x+';top:'+y+'"></div>';
+    var n=res.sunk?18:10;
+    for(i=0;i<n;i++){
+      var a=Math.random()*Math.PI*2, d=cell*(.5+Math.random()*(res.sunk?1.6:1.0));
+      h+='<span class="part'+(i%3===0?' y':i%3===1?'':' k')+'" style="left:'+x+';top:'+y+';--dx:'+Math.round(Math.cos(a)*d)+'px;--dy:'+Math.round(Math.sin(a)*d)+'px"></span>';
+    }
+    grid.classList.remove('hitshake'); void grid.offsetWidth; grid.classList.add('hitshake');
+  } else {
+    h+='<div class="ring" style="left:'+x+';top:'+y+'"></div><div class="ring" style="left:'+x+';top:'+y+';animation-delay:.15s"></div>';
+  }
+  layer.insertAdjacentHTML('beforeend',h);
+  setTimeout(function(){while(layer.firstChild&&layer.children.length>0){layer.removeChild(layer.firstChild)}},950);
+}
+
+/* ---------- janelas ---------- */
+function openModal(html){
+  $('sheet').innerHTML=html; $('modal').hidden=false;
+  var f=$('sheet').querySelector('button'); if(f) f.focus();
+}
+function closeModal(){$('modal').hidden=true}
+function showRules(){
+  openModal('<h3>Regras</h3><p>Afunde toda a frota inimiga antes que ela afunde a sua.</p><ul>'+
+    '<li>Cada lado tem cinco navios: porta-aviões (5 casas), encouraçado (4), cruzador (3), submarino (3) e patrulha (2).</li>'+
+    '<li>Os navios ficam na horizontal ou na vertical e não podem se tocar, nem na diagonal.</li>'+
+    '<li>Você e o inimigo se alternam disparando em casas do tabuleiro adversário. Vermelho é acerto, ponto azul é água.</li>'+
+    '<li>Quando um navio afunda, as casas ao redor dele são marcadas como água.</li>'+
+    '<li><b>Clássico:</b> um disparo por turno. <b>Salvas:</b> um disparo por navio vivo. <b>Relâmpago:</b> 10 segundos para cada disparo.</li>'+
+    '<li><b>Radar:</b> uma vez por partida, escaneia uma área 3×3 e mostra quantas casas de navio intactas existem ali. Gasta um disparo.</li>'+
+    '<li>Em Opções você pode deixar quem acerta jogar de novo (fora do modo Salvas).</li></ul>'+
+    '<div class="acts"><button class="btn primary" type="button" data-close>Entendi</button></div>');
+}
+var HOW=[
+  {t:'Seu objetivo',demo:'<div class="d" style="left:3px;top:39px;width:102px;height:30px"></div><div class="d" style="left:111px;top:75px;width:30px;height:66px"></div><div class="d" style="left:39px;top:111px;width:66px;height:30px"></div><div class="dhit a-hit" style="left:111px;top:80px;width:26px;height:26px;animation-delay:.4s"></div>',
+   p:'Afunde todos os navios do inimigo antes que ele afunde os seus. Cada lado esconde uma frota de 5 navios em um tabuleiro 10×10. Quem afundar a frota adversária primeiro vence.'},
+  {t:'1. Posicione a frota',demo:'<div class="d a-drag"></div>',
+   p:'Arraste seus navios para o tabuleiro da esquerda e clique em um navio para girá-lo. Eles não podem se tocar, nem na diagonal. Prefere pressa? O botão Aleatorizar sorteia uma posição nova.'},
+  {t:'2. Dispare no inimigo',demo:'<div class="dmiss" style="left:103px;top:103px"></div><div class="dmiss" style="left:67px;top:139px"></div><div class="dhit a-hit"></div><div class="dcross a-cross"></div>',
+   p:'Na sua vez, clique em uma casa do tabuleiro inimigo. <b>Círculo vermelho</b> é acerto. <b>Ponto azul</b> é água. Quando um navio afunda, as casas ao redor dele são marcadas como água automaticamente.'},
+  {t:'3. Modos e extras',demo:'<div class="d" style="left:39px;top:39px;width:102px;height:30px"></div><div class="radar a-blink" style="left:3px;top:3px;width:108px;height:108px"><b style="font-size:34px">2</b></div>',
+   p:'Escolha como jogar antes de começar:<div class="chips"><span><b>Clássico</b> 1 disparo por turno</span><span><b>Salvas</b> 1 disparo por navio vivo</span><span><b>Relâmpago</b> 10 s por disparo</span></div>Durante a partida, o <b>Radar</b> (1 uso) escaneia uma área 3×3 e conta quantas casas de navio ainda estão intactas ali. A IA tem três níveis: fácil, médio e difícil.'}
+];
+function showHow(i){
+  i=i||0; var s=HOW[i], last=i===HOW.length-1, dots='';
+  HOW.forEach(function(_,k){dots+='<i class="'+(k<=i?'on':'')+'"></i>'});
+  var seen=true; try{seen=localStorage.getItem('bn-seen')==='1'}catch(e){}
+  openModal('<div class="steps" aria-hidden="true">'+dots+'</div><div class="demo" aria-hidden="true">'+s.demo+'</div><h3 style="text-align:center">'+s.t+'</h3><p>'+s.p+'</p>'+
+    (last?'<label class="row" for="hSeen" style="border:0"><span>Não mostrar ao abrir o jogo</span><input type="checkbox" id="hSeen"'+(seen?' checked':'')+'></label>':'')+
+    '<div class="acts" style="justify-content:space-between"><div style="display:flex;gap:10px">'+(i>0?'<button class="btn" type="button" id="hPrev">Voltar</button>':'<button class="btn" type="button" data-close>Pular</button>')+
+    '</div>'+(last?'<button class="btn primary big" type="button" id="hNext">Jogar agora</button>':'<button class="btn primary" type="button" id="hNext">Próximo</button>')+'</div>');
+  var pv=$('hPrev'); if(pv) pv.onclick=function(){showHow(i-1)};
+  $('hNext').onclick=function(){
+    if(last){var cb=$('hSeen'); try{localStorage.setItem('bn-seen',cb&&cb.checked?'1':'0')}catch(e){} closeModal();}
+    else showHow(i+1);
+  };
+  $('hNext').focus();
+}
+function showStats(){
+  var acc=stats.shots?Math.round(stats.hits/stats.shots*100)+'%':'—';
+  openModal('<h3>Estatísticas</h3><div class="stat"><div><b>'+stats.games+'</b>Partidas</div><div><b>'+stats.wins+'</b>Vitórias</div><div><b>'+(stats.games-stats.wins)+'</b>Derrotas</div><div><b>'+acc+'</b>Precisão</div></div>'+
+    '<div class="acts"><button class="btn primary" type="button" data-close>Fechar</button><button class="btn warn" type="button" id="zero">Zerar</button></div>');
+  $('zero').onclick=function(){stats={games:0,wins:0,shots:0,hits:0};saveStats();showStats()};
+}
+function showOpts(){
+  openModal('<h3>Opções</h3>'+
+    '<label class="row" for="oSound"><span>Efeitos sonoros</span><input type="checkbox" id="oSound"'+(opts.sound?' checked':'')+'></label>'+
+    '<label class="row" for="oExtra"><span>Quem acerta joga de novo<br><small style="color:var(--muted)">Vale para Clássico e Relâmpago.</small></span><input type="checkbox" id="oExtra"'+(opts.extra?' checked':'')+'></label>'+
+    '<div class="acts"><button class="btn primary" type="button" data-close>Fechar</button></div>');
+  $('oSound').onchange=function(){opts.sound=this.checked;saveOpts();if(opts.sound)sfx.miss()};
+  $('oExtra').onchange=function(){opts.extra=this.checked;saveOpts()};
+}
+function showEnd(){
+  var win=S.result==='me', acc=S.myShots?Math.round(S.myHits/S.myShots*100):0;
+  openModal('<h3>'+(win?'Parabéns, você venceu!':'Você perdeu')+'</h3>'+
+    '<p>'+(win?'Você afundou a frota inimiga com '+S.myShots+' disparos e '+acc+'% de precisão.':'O inimigo afundou toda a sua frota. Você deu '+S.myShots+' disparos e acertou '+acc+'%.')+'</p>'+
+    '<div class="acts"><button class="btn primary big" type="button" id="mRematch">Revanche</button><button class="btn" type="button" data-close>Ver tabuleiros</button></div>');
+  $('mRematch').onclick=function(){closeModal();rematch()};
+}
+function confirmBox(title,text,yes,fn){
+  openModal('<h3>'+title+'</h3><p>'+text+'</p><div class="acts"><button class="btn warn" type="button" id="cYes">'+yes+'</button><button class="btn" type="button" data-close>Cancelar</button></div>');
+  $('cYes').onclick=function(){closeModal();fn()};
+}
+function rematch(){clearTimers();S=newState(S);lastAnimated=null;render()}
+function newGame(){
+  if(S.phase==='battle') confirmBox('Novo jogo','A partida atual será abandonada.','Abandonar',rematch);
+  else rematch();
+}
+
+/* ---------- eventos ---------- */
+$('bNew').onclick=newGame; $('bRules').onclick=function(){showHow(0)}; $('bStats').onclick=showStats; $('bOpts').onclick=showOpts;
+$('modal').addEventListener('click',function(e){ if(e.target===$('modal')||e.target.hasAttribute('data-close')) closeModal(); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('modal').hidden) closeModal(); });
+$('toolbar').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b||!S) return;
+  if(b.dataset.mode){S.mode=b.dataset.mode;render();return}
+  if(b.dataset.diff){S.diff=b.dataset.diff;render();return}
+  var a=b.dataset.act;
+  if(a==='random'){S.me.ships=randomFleet();render()}
+  else if(a==='start'){tone(440,.08,'sine',.04);startBattle()}
+  else if(a==='radar'){S.radarAim=!S.radarAim;render()}
+  else if(a==='giveup'){confirmBox('Desistir?','O inimigo vence esta partida.','Desistir',function(){finish('en')})}
+  else if(a==='new'){rematch()}
+  else if(a==='rematch'){rematch()}
+});
+$('enCells').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b||b.disabled) return;
+  playerFire(+b.dataset.r,+b.dataset.c);
+});
+window.addEventListener('resize',fit);
+
+function boot(data){
+  buildAxes(); fit();
+  if(data&&data.me&&data.phase){
+    S=data;
+    if(S.phase==='battle'){ if(S.turn==='me') startTimer(); else scheduleAI(); }
+  } else S=newState();
+  render();
+  var seen=false; try{seen=localStorage.getItem('bn-seen')==='1'}catch(e){}
+  if(!seen&&S.phase==='setup'&&!(data&&data.me)) showHow(0);
+}
+if(window.claude&&window.claude.hot&&window.claude.hot.snapshot) window.claude.hot.snapshot(function(){return S});
+if(window.claude&&window.claude.hot&&window.claude.hot.ready) window.claude.hot.ready(boot);
+else boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
+})();
+</script>
+</body>
+</html>

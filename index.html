@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meus Projetos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#14142b;color:#f4f1ff;font-family:'DM Sans',system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:64px 32px 80px;display:flex;flex-direction:column;gap:44px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px}
+.head-text{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;color:#ffb566}
+h1{margin:0;font-family:'Bricolage Grotesque','DM Sans',system-ui,sans-serif;font-weight:800;font-size:clamp(44px,8vw,80px);line-height:1;letter-spacing:-.02em}
+.sub{margin:0;font-size:19px;color:#b9b6e4;max-width:600px}
+.stat{display:flex;flex-direction:column;gap:4px;padding:14px 24px;background:#1e1e3f;border:1px solid #2f2f63;border-radius:16px}
+.stat span{font-size:14px;color:#b9b6e4}
+.stat strong{font-family:'Bricolage Grotesque','DM Sans',system-ui,sans-serif;font-weight:800;font-size:34px;line-height:1}
+.filters{display:flex;flex-wrap:wrap;gap:10px}
+.chip{padding:10px 22px;border-radius:999px;font:700 16px 'DM Sans',system-ui,sans-serif;border:1px solid #2f2f63;background:#1e1e3f;color:#d9d6ff;cursor:pointer}
+.chip[aria-pressed="true"]{background:#ffb566;border-color:#ffb566;color:#14142b}
+.chip:focus-visible{outline:3px solid #ffb566;outline-offset:3px}
+.list{display:flex;flex-direction:column;gap:28px}
+.proj{position:relative;display:flex;flex-wrap:wrap;gap:32px;padding:22px;background:#1e1e3f;border:1px solid #2f2f63;border-radius:24px;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.proj:hover{border-color:#ffb566;transform:translateY(-3px);box-shadow:0 16px 44px rgba(0,0,0,.4)}
+.shot{flex:1.4 1 460px;min-width:0;aspect-ratio:1.7;border-radius:16px;overflow:hidden;background:#0d0d1f}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+.info{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:14px;padding:8px 8px 8px 0}
+.tags{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tag{padding:5px 13px;border-radius:999px;font-size:14px;font-weight:700;background:#2a2a57;color:#d9d6ff}
+.tag.st-principal{background:#ffb566;color:#14142b}
+.tag.st-destaque{background:#3b2f7a;color:#e4dcff}
+.tag.st-bom{background:#1c3b34;color:#7be0a6}
+h2{margin:0;font-family:'Bricolage Grotesque','DM Sans',system-ui,sans-serif;font-weight:800;font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.01em}
+h2 a{color:inherit;text-decoration:none}
+.stretch::after{content:"";position:absolute;inset:0;border-radius:24px}
+.stretch:focus-visible{outline:none}
+.stretch:focus-visible::after{outline:3px solid #ffb566;outline-offset:3px}
+.info p{margin:0;font-size:18px;color:#b9b6e4}
+.rate{position:relative;z-index:2;display:flex;align-items:center;flex-wrap:wrap;gap:14px;width:max-content;max-width:100%}
+.stars{display:flex;gap:2px}
+.star{padding:3px;margin:0;border:0;background:none;cursor:pointer;line-height:0;border-radius:8px}
+.star svg{display:block;fill:none;stroke:#7a77b3;stroke-width:1.6;stroke-linejoin:round;transition:transform .12s ease}
+.star.on svg{fill:#ffc933;stroke:#ffc933}
+.star:hover svg{transform:scale(1.12)}
+.star:focus-visible{outline:3px solid #ffb566;outline-offset:1px}
+.score{font-weight:700;font-size:18px;color:#b9b6e4;min-width:3.2em}
+.score.set{color:#ffc933;font-size:22px}
+.grow{flex-grow:1}
+.go{display:inline-block;padding:14px 24px;border-radius:12px;background:#2a2a57;color:#f4f1ff;font-weight:700;font-size:16px;transition:background .18s ease,color .18s ease}
+.proj:hover .go{background:#ffb566;color:#14142b}
+footer{font-size:14px;color:#8f8cc2;text-align:center}
+@media (max-width:640px){.wrap{padding:40px 16px 56px}.proj{padding:14px;gap:18px}.info{padding:0 4px 4px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="head-text">
+      <div class="eyebrow">PORTFÓLIO</div>
+      <h1>Meus projetos</h1>
+      <p class="sub">Jogos e aplicativos que eu criei. Clique em qualquer projeto para abrir e testar, e dê a sua nota de 1 a 5 estrelas.</p>
+    </div>
+    <div class="stat"><span>Projetos</span><strong>7</strong></div>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filtrar projetos">
+    <button class="chip" type="button" data-filter="todos" aria-pressed="true">Todos</button>
+    <button class="chip" type="button" data-filter="jogos" aria-pressed="false">Jogos</button>
+    <button class="chip" type="button" data-filter="apps" aria-pressed="false">Aplicativos</button>
+  </div>
+
+  <main class="list">
+    <article class="proj" data-cat="jogos" data-id="xadrez">
+      <div class="shot"><img src="img/xadrez.png" alt="Tela do projeto Xadrez — A Jornada de Escácia"></div>
+      <div class="info">
+        <div class="tags"><span class="tag">Jogo</span><span class="tag st-principal">Destaque principal</span></div>
+        <h2><a class="stretch" href="xadrez/" target="_blank" rel="noopener noreferrer">Xadrez — A Jornada de Escácia</a></h2>
+        <p>Xadrez em uma jornada medieval: enfrente o computador capítulo a capítulo, suba de nível ou jogue um duelo local com um amigo.</p>
+        <div class="rate" role="group" aria-label="Avaliar Xadrez — A Jornada de Escácia">
+          <div class="stars"><button type="button" class="star" data-v="1" aria-label="Dar nota 1 para Xadrez — A Jornada de Escácia"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="2" aria-label="Dar nota 2 para Xadrez — A Jornada de Escácia"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="3" aria-label="Dar nota 3 para Xadrez — A Jornada de Escácia"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="4" aria-label="Dar nota 4 para Xadrez — A Jornada de Escácia"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="5" aria-label="Dar nota 5 para Xadrez — A Jornada de Escácia"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button></div>
+          <span class="score" aria-live="polite">Avalie</span>
+        </div>
+        <div class="grow"></div>
+        <div><span class="go">Testar projeto ↗</span></div>
+      </div>
+    </article>
+
+    <article class="proj" data-cat="jogos" data-id="ritmo-neon">
+      <div class="shot"><img src="img/ritmo-neon.png" alt="Tela do projeto Ritmo Neon"></div>
+      <div class="info">
+        <div class="tags"><span class="tag">Jogo</span><span class="tag st-destaque">Destaque</span></div>
+        <h2><a class="stretch" href="ritmo-neon/" target="_blank" rel="noopener noreferrer">Ritmo Neon</a></h2>
+        <p>Jogo de digitação no ritmo da música, com visual neon, combos e efeitos para manter a sequência.</p>
+        <div class="rate" role="group" aria-label="Avaliar Ritmo Neon">
+          <div class="stars"><button type="button" class="star" data-v="1" aria-label="Dar nota 1 para Ritmo Neon"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="2" aria-label="Dar nota 2 para Ritmo Neon"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="3" aria-label="Dar nota 3 para Ritmo Neon"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="4" aria-label="Dar nota 4 para Ritmo Neon"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="5" aria-label="Dar nota 5 para Ritmo Neon"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button></div>
+          <span class="score" aria-live="polite">Avalie</span>
+        </div>
+        <div class="grow"></div>
+        <div><span class="go">Testar projeto ↗</span></div>
+      </div>
+    </article>
+
+    <article class="proj" data-cat="jogos" data-id="jogo-da-velha">
+      <div class="shot"><img src="img/jogo-da-velha.png" alt="Tela do projeto Jogo da Velha Maluco"></div>
+      <div class="info">
+        <div class="tags"><span class="tag">Jogo</span><span class="tag st-destaque">Destaque</span></div>
+        <h2><a class="stretch" href="jogo-da-velha/" target="_blank" rel="noopener noreferrer">Jogo da Velha Maluco</a></h2>
+        <p>Jogo da velha em edição maluca, com modos diferentes dos comuns. Jogue contra o robô ou com um amigo.</p>
+        <div class="rate" role="group" aria-label="Avaliar Jogo da Velha Maluco">
+          <div class="stars"><button type="button" class="star" data-v="1" aria-label="Dar nota 1 para Jogo da Velha Maluco"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="2" aria-label="Dar nota 2 para Jogo da Velha Maluco"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="3" aria-label="Dar nota 3 para Jogo da Velha Maluco"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="4" aria-label="Dar nota 4 para Jogo da Velha Maluco"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="5" aria-label="Dar nota 5 para Jogo da Velha Maluco"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button></div>
+          <span class="score" aria-live="polite">Avalie</span>
+        </div>
+        <div class="grow"></div>
+        <div><span class="go">Testar projeto ↗</span></div>
+      </div>
+    </article>
+
+    <article class="proj" data-cat="jogos" data-id="cobrinha">
+      <div class="shot"><img src="img/cobrinha.png" alt="Tela do projeto Cobrinha do Jardim"></div>
+      <div class="info">
+        <div class="tags"><span class="tag">Jogo</span><span class="tag st-bom">Bom</span></div>
+        <h2><a class="stretch" href="cobrinha/" target="_blank" rel="noopener noreferrer">Cobrinha do Jardim</a></h2>
+        <p>O clássico jogo da cobrinha num jardim quadriculado, com recordes, moedas e loja de skins e acessórios engraçados.</p>
+        <div class="rate" role="group" aria-label="Avaliar Cobrinha do Jardim">
+          <div class="stars"><button type="button" class="star" data-v="1" aria-label="Dar nota 1 para Cobrinha do Jardim"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="2" aria-label="Dar nota 2 para Cobrinha do Jardim"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="3" aria-label="Dar nota 3 para Cobrinha do Jardim"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="4" aria-label="Dar nota 4 para Cobrinha do Jardim"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="5" aria-label="Dar nota 5 para Cobrinha do Jardim"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button></div>
+          <span class="score" aria-live="polite">Avalie</span>
+        </div>
+        <div class="grow"></div>
+        <div><span class="go">Testar projeto ↗</span></div>
+      </div>
+    </article>
+
+    <article class="proj" data-cat="jogos" data-id="batalha-naval">
+      <div class="shot"><img src="img/batalha-naval.png" alt="Tela do projeto Batalha Naval"></div>
+      <div class="info">
+        <div class="tags"><span class="tag">Jogo</span><span class="tag st-bom">Bom</span></div>
+        <h2><a class="stretch" href="batalha-naval/" target="_blank" rel="noopener noreferrer">Batalha Naval</a></h2>
+        <p>Afunde a frota inimiga em diferentes modos de jogo, contra a IA, com radar e estatísticas das suas partidas.</p>
+        <div class="rate" role="group" aria-label="Avaliar Batalha Naval">
+          <div class="stars"><button type="button" class="star" data-v="1" aria-label="Dar nota 1 para Batalha Naval"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="2" aria-label="Dar nota 2 para Batalha Naval"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="3" aria-label="Dar nota 3 para Batalha Naval"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="4" aria-label="Dar nota 4 para Batalha Naval"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="5" aria-label="Dar nota 5 para Batalha Naval"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button></div>
+          <span class="score" aria-live="polite">Avalie</span>
+        </div>
+        <div class="grow"></div>
+        <div><span class="go">Testar projeto ↗</span></div>
+      </div>
+    </article>
+
+    <article class="proj" data-cat="apps" data-id="roleta">
+      <div class="shot"><img src="img/roleta.png" alt="Tela do projeto Roleta de Sorteios"></div>
+      <div class="info">
+        <div class="tags"><span class="tag">Sorteio</span><span class="tag st-bom">Bom</span></div>
+        <h2><a class="stretch" href="roleta/" target="_blank" rel="noopener noreferrer">Roleta de Sorteios</a></h2>
+        <p>Monte sua roleta com até 20 opções e gire. Tem modos prontos, eliminação e casas especiais.</p>
+        <div class="rate" role="group" aria-label="Avaliar Roleta de Sorteios">
+          <div class="stars"><button type="button" class="star" data-v="1" aria-label="Dar nota 1 para Roleta de Sorteios"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="2" aria-label="Dar nota 2 para Roleta de Sorteios"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="3" aria-label="Dar nota 3 para Roleta de Sorteios"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="4" aria-label="Dar nota 4 para Roleta de Sorteios"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="5" aria-label="Dar nota 5 para Roleta de Sorteios"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button></div>
+          <span class="score" aria-live="polite">Avalie</span>
+        </div>
+        <div class="grow"></div>
+        <div><span class="go">Testar projeto ↗</span></div>
+      </div>
+    </article>
+
+    <article class="proj" data-cat="apps" data-id="20comunicar">
+      <div class="shot"><img src="img/comunicar.png" alt="Tela do projeto 20 comunicar"></div>
+      <div class="info">
+        <div class="tags"><span class="tag">Comunicação</span><span class="tag st-bom">Bom</span></div>
+        <h2><a class="stretch" href="https://two0comunicar.onrender.com/" target="_blank" rel="noopener noreferrer">20 comunicar</a></h2>
+        <p>Chat local estilo WhatsApp, sem ligações. Converse com outras pessoas pela internet, de qualquer lugar.</p>
+        <div class="rate" role="group" aria-label="Avaliar 20 comunicar">
+          <div class="stars"><button type="button" class="star" data-v="1" aria-label="Dar nota 1 para 20 comunicar"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="2" aria-label="Dar nota 2 para 20 comunicar"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="3" aria-label="Dar nota 3 para 20 comunicar"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="4" aria-label="Dar nota 4 para 20 comunicar"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button><button type="button" class="star" data-v="5" aria-label="Dar nota 5 para 20 comunicar"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.3 1.2-6.6L2.4 9.6l6.7-.9z"/></svg></button></div>
+          <span class="score" aria-live="polite">Avalie</span>
+        </div>
+        <div class="grow"></div>
+        <div><span class="go">Testar projeto ↗</span></div>
+      </div>
+    </article>
+
+  </main>
+
+  <footer>Cada projeto abre em uma nova aba do navegador. Sua nota fica salva neste navegador.</footer>
+</div>
+
+<script>
+(function(){
+  /* filtros */
+  var chips = document.querySelectorAll('.chip');
+  var cards = document.querySelectorAll('.proj');
+  function apply(f){
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].style.display = (f === 'todos' || cards[i].getAttribute('data-cat') === f) ? '' : 'none';
+    }
+    for (var j = 0; j < chips.length; j++) {
+      chips[j].setAttribute('aria-pressed', chips[j].getAttribute('data-filter') === f ? 'true' : 'false');
+    }
+  }
+  for (var k = 0; k < chips.length; k++) {
+    chips[k].addEventListener('click', function(){ apply(this.getAttribute('data-filter')); });
+  }
+
+  /* avaliação por estrelas */
+  function load(id){ try { var v = parseInt(localStorage.getItem('nota:' + id), 10); return v >= 1 && v <= 5 ? v : 0; } catch (e) { return 0; } }
+  function save(id, v){ try { localStorage.setItem('nota:' + id, String(v)); } catch (e) {} }
+  function fmt(v){ return v.toFixed(1).replace('.', ','); }
+
+  for (var c = 0; c < cards.length; c++) {
+    (function(card){
+      var id = card.getAttribute('data-id');
+      var stars = card.querySelectorAll('.star');
+      var score = card.querySelector('.score');
+      var current = load(id);
+      function paint(n){
+        for (var s = 0; s < stars.length; s++) {
+          stars[s].className = 'star' + (s < n ? ' on' : '');
+        }
+      }
+      function show(){
+        paint(current);
+        if (current) { score.textContent = fmt(current); score.className = 'score set'; }
+        else { score.textContent = 'Avalie'; score.className = 'score'; }
+      }
+      for (var s = 0; s < stars.length; s++) {
+        (function(star){
+          var v = parseInt(star.getAttribute('data-v'), 10);
+          star.addEventListener('mouseenter', function(){ paint(v); });
+          star.addEventListener('focus', function(){ paint(v); });
+          star.addEventListener('click', function(e){ e.preventDefault(); current = v; save(id, v); show(); });
+        })(stars[s]);
+      }
+      card.querySelector('.stars').addEventListener('mouseleave', show);
+      card.querySelector('.stars').addEventListener('focusout', show);
+      show();
+    })(cards[c]);
+  }
+})();
+</script>
+</body>
+</html>
